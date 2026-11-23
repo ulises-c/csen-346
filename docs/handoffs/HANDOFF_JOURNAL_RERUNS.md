@@ -212,8 +212,8 @@ work-laptop (not the subscription, not Codex: neither Bedrock nor Codex offers G
   they are on the Mac, then upload. Owner still has to confirm: the dataset repo name, the three
   model repo names suggested in the cards, and the licence (source datasets are cc-by-4.0 on the
   Hub; upstream KELE has no licence file).
-- **The A6000 is in use by another agent** (the user's 12B retrain, Slurm job `csen346-sftprobe`).
-  Do not queue there without checking `squeue`.
+- **The A6000 is free again (2026-11-23).** The 12B retrain and its evaluation are done; see
+  "Clean 12B retrain and its evaluation". Check `squeue` before queueing there.
 
 ## Sonnet 4.6 judge on every run, and run 9 (2026-11-20 14:45)
 
@@ -257,6 +257,10 @@ over Gemma consulting itself (state accuracy +16.8 points stands; judged quality
 differ under Sonnet), and that fine-tuning the 12B lowers judged quality (Qwen says lower,
 Sonnet says equal or slightly higher). The human scores decide which judge to trust there.
 
+**Superseded for the 12B on 2026-11-23:** the 12B rows above use the fine-tune that saw the test
+dialogues. With the clean retrain both judges say that fine-tuning lowers judged quality, on
+both sets. See "Clean 12B retrain and its evaluation".
+
 **Run 9, `r9-gpt54-socratteachllm-fewshot10-n681-seed42`** (GPT-5.4 through Bedrock as
 consultant, SocratTeachLLM as teacher; hw-0304, Slurm job 12737, 55 minutes, 4,147 consultant
 calls, 2.00M input and 0.79M output tokens; dollar cost not known, see the Bedrock bill).
@@ -288,6 +292,82 @@ not run. Do not upload without the user saying so again. To rebuild:
 `uv run python scripts/build_hf_run_release.py --archive-dir ~/csen346-archive --overlay <folder with the Sonnet scores> --out <stage> --repo-id ulises-c/kele-journal-runs --license cc-by-4.0`
 (the Sonnet scores are in `~/csen346-archive/bedrock-claude-sonnet-4-6-full-judge-20261120.tar`).
 
+## Clean 12B retrain and its evaluation (2026-11-21 to 2026-11-23)
+
+**Result: without the leak, fine-tuning the Gemma 4 12B teacher lowers judged reply quality
+under both judges, on both sets.** It still raises ROUGE-1 and state accuracy.
+
+### The retrain
+
+- Trained on the A6000 (hw-0047), 2026-11-20 16:22 to 2026-11-21 09:21: 18 chained 1-hour Slurm
+  jobs `csen346-sft12b`, 4,824 steps, one epoch. No NaN. Mean loss 0.911 in steps 1–800 and
+  0.652 in steps 4,001–4,824.
+- Code: commit `e0aac05b`, `configs/train-sft-gemma4-12b-qlora.env`. The recipe is the original
+  one (rate 5e-5, no warmup, LoRA r=16), so the split is the only intended difference from the
+  leaked model. Two run settings differ: gradient checkpointing off and a checkpoint every 25
+  steps.
+- Split check before the run: 77,172 training records, and none of the 681 evaluated dialogues
+  is in the training set, Chinese or English.
+- Base weights `unsloth/gemma-4-12b-it`. Adapter sha256 `73e1867fc2d0f55d…`. Merged into the
+  unquantised BF16 base with `safe_merge`, converted with llama.cpp build 12138, quantised to
+  Q8_0 like the run 6 files: `gemma-4-12B-clean-sft-Q8_0.gguf`, sha256 `833107b44acfbd14…`.
+- Not on Hugging Face and not in W&B. Adapter and checkpoints: `~/csen346-sft12b/` on hw-0047
+  (23 GB; the adapter file is mode 600, owned by the job account). Merged model, GGUF files and
+  run archives: `~/csen346-eval12bclean/` there.
+
+### The evaluation
+
+Slurm job 13559 on the A6000, commit `61a0ed4`, same script and settings as run 6
+(`TEACHER_KIND=gemma12b-sft`, clean Qwen3.5 classifier, 10-shot, Qwen3.6-27B judge). A 5-dialogue
+smoke test passed first. Sonnet 4.6 judged both runs through Bedrock ($18.02). All passes are
+complete.
+
+- `r6clean-qwen35clfzh-gemma12bsft-fewshot10-n681-seed42` (test split)
+- `r6clean-synth75-qwen35clfzh-gemma12bsft-fewshot10` (synthetic 75)
+
+| Teacher | Set | State acc., scored turns | All turns | Cut short | ROUGE-1 | BLEU-4 | Qwen3.6 | Sonnet 4.6 |
+|---|---|---|---|---|---|---|---|---|
+| Gemma 4 12B base | test 681 | 49.52 [47.99, 51.09] | 48.03 | 14.5% | 35.53 | 8.31 | 8.23 | 7.58 |
+| Fine-tune, clean | test 681 | 53.03 [51.48, 54.58] | 50.60 | 21.2% | 40.94 | 12.10 | 7.38 | 7.12 |
+| Fine-tune, leaked | test 681 (seen in training) | 54.93 [53.29, 56.57] | 51.28 | 29.2% | 45.93 | 18.14 | 7.90 | 7.69 |
+| Gemma 4 12B base | synthetic 75 | — | — | — | 29.04 | 4.83 | 7.80 | 7.47 |
+| Fine-tune, clean | synthetic 75 | — | — | — | 31.53 | 5.97 | 6.56 | 6.79 |
+| Fine-tune, leaked | synthetic 75 | — | — | — | 33.30 | 8.31 | 7.33 | 7.53 |
+
+Paired differences, 10,000 dialogue resamples, 95% interval. Files:
+`results/judge_bootstrap/pair10..13_*.json` and the same names under `sonnet-4-6-bedrock/`.
+
+| A minus B | Set | Qwen3.6 judge | Sonnet 4.6 judge | ROUGE-1 |
+|---|---|---|---|---|
+| Clean fine-tune minus base | test | −0.84 [−0.93, −0.75] | −0.46 [−0.53, −0.39] | +5.40 [+4.97, +5.84] |
+| Clean fine-tune minus base | synthetic | −1.25 [−1.53, −0.97] | −0.68 [−0.91, −0.46] | +2.49 [+1.49, +3.51] |
+| Clean minus leaked fine-tune | test | −0.52 [−0.61, −0.43] | −0.58 [−0.65, −0.51] | −5.00 [−5.51, −4.47] |
+| Clean minus leaked fine-tune | synthetic | −0.77 [−1.08, −0.48] | −0.74 [−0.98, −0.51] | −1.77 [−2.85, −0.64] |
+
+- State accuracy, clean fine-tune minus base, test split, scored turns: +3.51 [1.90, 5.12]. Over
+  all 4,304 turns the point difference is +2.57 (no interval computed). The consultant is the
+  same classifier, so the teacher's replies cause this. Clean minus leaked: −1.90 [−3.58, −0.23].
+- The two judges now agree on the sign for the 12B. The Sonnet "+0.11 on the test split" came
+  from the leaked model.
+- The leak accounts for about half of the old ROUGE-1 gain on the test split (+10.40 leaked,
+  +5.40 clean).
+
+Open points:
+
+- **The clean model is also below the leaked model on the synthetic set**, which neither model
+  saw. So the two differ in more than test-set memory. Not explained. Candidates: one training
+  run each with no seed control, the leaked run stopped at step 4,250 on NaN and this one ran
+  the full epoch, and the leaked model saw about 90% of the turns of every dialogue.
+- One training run and one evaluation run per cell. The intervals cover the choice of dialogues
+  only.
+- The recipe has no warmup. A retrain with warmup or fewer steps is a different experiment and
+  was not run.
+- The run-output dataset stage (`ulises-c/kele-journal-runs`) does not include these two runs.
+- Dialogues and per-turn scores of both runs, and the base and leaked runs used for the pairs,
+  are in `~/csen346-archive/` on the Precision laptop.
+- The `hw-0047` Slurm partition has a temporary 3-day limit (set 2026-11-21, normally 1 hour).
+  It returns to 1 hour at the next Slurm reconfigure.
+
 ## In progress, started 2026-11-20 02:20: run 6 on the A6000 and the Claude judge check on m4-mini
 
 ### The Gemma 4 12B fine-tune was trained on the test dialogues
@@ -305,8 +385,8 @@ Consequences:
   "fine-tune beats base" number on that split (SFT_RESULTS_REPORT and the paper's 12B rows) has
   this problem.
 - The 75 synthetic dialogues are its only clean comparison with the base model.
-- A clean fine-tune needs a retrain with the fixed loader (QLoRA on the 12B; hours on the R9700
-  or the A6000). Not started, not asked.
+- A clean fine-tune needs a retrain with the fixed loader. **Done 2026-11-21 and evaluated
+  2026-11-23**; see "Clean 12B retrain and its evaluation".
 - SocratTeachLLM (the upstream KELE model) has the same question: its training data is not known
   to exclude this test split. Runs 4 and 7 already show its ROUGE advantage shrinking on unseen
   dialogues.

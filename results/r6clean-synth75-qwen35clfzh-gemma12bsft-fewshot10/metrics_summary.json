@@ -1,0 +1,19 @@
+{
+  "n_turns": 432,
+  "language_mismatch_turns": 0,
+  "rouge1": 31.53,
+  "rouge2": 11.07,
+  "rougeL": 23.86,
+  "bleu4": 5.97,
+  "state_accuracy": {
+    "overall": 31.48,
+    "per_stage": {
+      "a": 100.0,
+      "b": 19.32,
+      "c": 7.58,
+      "d": 0.0,
+      "e": 48.57
+    },
+    "total_turns": 432
+  }
+}

@@ -332,3 +332,7 @@ open PRs. Dependabot still opens PRs; they now wait for a manual merge. Re-enabl
   dialogues (split mismatch). Run 1 must be repeated with a retrained classifier.
 - 2026-11-18: state accuracy over all ground-truth turns becomes the primary figure;
   `scripts/state_accuracy_bootstrap.py` reports it and the early-stop rate with intervals.
+- 2026-11-23: the Gemma 4 12B fine-tune was retrained on the dialogue-level split and evaluated
+  (`r6clean-…`). Against its base it scores lower with both judges on both sets (test split:
+  Qwen3.6 −0.84, Sonnet 4.6 −0.46) and higher on ROUGE-1 (+5.40) and state accuracy (+3.51).
+  Details in `docs/handoffs/HANDOFF_JOURNAL_RERUNS.md`.

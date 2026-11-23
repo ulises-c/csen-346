@@ -1,0 +1,87 @@
+{
+  "method": "percentile bootstrap, whole dialogues resampled with replacement; turn-weighted mean",
+  "n_boot": 10000,
+  "seed": 0,
+  "ci_percent": 95.0,
+  "judge_stem": "judge_summary",
+  "runs": [
+    {
+      "run": "r6clean-synth75-qwen35clfzh-gemma12bsft-fewshot10",
+      "judge": {
+        "n_dialogues": 75,
+        "n_turns": 432,
+        "estimate": 6.555555555555555,
+        "lo": 6.308411214953271,
+        "hi": 6.801386085989942,
+        "se": 0.12515108386189444,
+        "n_undefined": 0
+      },
+      "rouge1": {
+        "n_dialogues": 75,
+        "n_turns": 432,
+        "estimate": 31.53119336708371,
+        "lo": 30.122127419191795,
+        "hi": 32.970915033772854,
+        "se": 0.7320716123903436,
+        "n_undefined": 0
+      }
+    },
+    {
+      "run": "r6-synth75-qwen35clfzh-gemma12bsft-fewshot10",
+      "judge": {
+        "n_dialogues": 75,
+        "n_turns": 434,
+        "estimate": 7.3271889400921655,
+        "lo": 7.079357696566999,
+        "hi": 7.571428571428571,
+        "se": 0.12495132332773756,
+        "n_undefined": 0
+      },
+      "rouge1": {
+        "n_dialogues": 75,
+        "n_turns": 434,
+        "estimate": 33.303580929300075,
+        "lo": 31.78070611575897,
+        "hi": 34.90209829361548,
+        "se": 0.7979887656207443,
+        "n_undefined": 0
+      }
+    }
+  ],
+  "paired": {
+    "a": "r6clean-synth75-qwen35clfzh-gemma12bsft-fewshot10",
+    "b": "r6-synth75-qwen35clfzh-gemma12bsft-fewshot10",
+    "judge": {
+      "n_shared_dialogues": 75,
+      "n_only_a": 0,
+      "n_only_b": 0,
+      "n_turns_a": 432,
+      "n_turns_b": 434,
+      "mean_a": 6.555555555555555,
+      "mean_b": 7.3271889400921655,
+      "difference": {
+        "estimate": -0.7716333845366101,
+        "lo": -1.081231373939819,
+        "hi": -0.47585760793019977,
+        "se": 0.15539578512656177,
+        "n_undefined": 0
+      }
+    },
+    "rouge1": {
+      "n_shared_dialogues": 75,
+      "n_only_a": 0,
+      "n_only_b": 0,
+      "n_turns_a": 432,
+      "n_turns_b": 434,
+      "mean_a": 31.53119336708371,
+      "mean_b": 33.303580929300075,
+      "difference": {
+        "estimate": -1.772387562216366,
+        "lo": -2.8533177244472063,
+        "hi": -0.6371143653242622,
+        "se": 0.5650958122940267,
+        "n_undefined": 0
+      }
+    }
+  }
+}
