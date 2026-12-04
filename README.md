@@ -43,6 +43,7 @@ Our **locked, full-scale headline** as of 2026-05-26 is the **Qwen3.5-0.8B-LoRA 
 - **SocratTeachLLM (our HF mirror):** https://huggingface.co/ulises-c/SocratTeachLLM
 - **SocratDataset (Chinese):** https://huggingface.co/datasets/ulises-c/SocratDataset
 - **SocratDataset-EN (English):** https://huggingface.co/datasets/ulises-c/SocratDataset-EN
+- **MELE collection (all run data, classifiers, 31B SFT teacher):** https://huggingface.co/collections/slawguy/mele-classifier-consultant-socratic-teaching-6b13149591a9683bd13cf49b
 
 ## Master leaderboard — every variant we've measured
 
@@ -500,11 +501,16 @@ A central methodological observation: the smoke--mini *average* tracked our real
 
 ## Hugging Face
 
+**[MELE collection](https://huggingface.co/collections/slawguy/mele-classifier-consultant-socratic-teaching-6b13149591a9683bd13cf49b)**: every experiment run, the state/stage classifiers and the 31B SFT teacher in one place.
+
 | Artifact | HF URL | Status |
 |---|---|---|
 | SocratTeachLLM (model) | [ulises-c/SocratTeachLLM](https://huggingface.co/ulises-c/SocratTeachLLM) | Live |
 | SocratDataset (Chinese) | [ulises-c/SocratDataset](https://huggingface.co/datasets/ulises-c/SocratDataset) | Live |
 | SocratDataset-EN (English) | [ulises-c/SocratDataset-EN](https://huggingface.co/datasets/ulises-c/SocratDataset-EN) | Live — see [`docs/TRANSLATION_PLAN.md`](docs/TRANSLATION_PLAN.md) |
+| MELE experiments (dataset) | [slawguy/MELE-experiments](https://huggingface.co/datasets/slawguy/MELE-experiments) | Live: 131 runs, logs, per-run manifest |
+| MELE state classifiers (model) | [slawguy/MELE-state-classifiers](https://huggingface.co/slawguy/MELE-state-classifiers) | Live: 8 classifiers, best 67.57% state acc |
+| SocratesLM-31B SFT (model) | [slawguy/SocratesLM-31B-SFT-GGUF](https://huggingface.co/slawguy/SocratesLM-31B-SFT-GGUF) | Live: GGUF Q5_K_M + LoRA adapter |
 
 **Useful HF CLI commands:**
 ```bash
