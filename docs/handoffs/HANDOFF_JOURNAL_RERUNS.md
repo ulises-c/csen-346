@@ -17,6 +17,29 @@ under the no-cost rule) become usable again. The new runs are still worth keepin
 reproducible from a recorded commit, and the exact classifier checkpoint behind the paper's
 headline is gone either way.
 
+**Update 2026-12-14: he did.** The partner (Maximilian Khan) published the 5090 outputs on
+2026-12-04 in the [MELE collection](https://huggingface.co/collections/slawguy/mele-classifier-consultant-socratic-teaching-6b13149591a9683bd13cf49b):
+
+- `slawguy/MELE-experiments` (dataset): 119 runs with dialogues, `metrics_summary.json`,
+  `run_config.json` and logs; `manifest.parquet` has one row per run with status, contributor and
+  hardware. Usable now: `baseline` (GPT-4o + SocratTeachLLM, 681 dialogues),
+  `t4-bert-gemma-fewshot10-n681` (the 55.39% headline), `bert-claude-sonnet-top3-n681` and
+  `bert-claude-opus-top3-n681` (the frontier teacher rows), the GLM-4-9B base and SocratTeachLLM
+  `-fixed` ablation cells at n=681. Judge files are Sonnet 4.6 summaries with per-dialogue means,
+  no per-turn scores.
+- `slawguy/MELE-state-classifiers` (model): weights for all 8 course-project classifiers.
+- **The headline checkpoint is not gone.** The 55.39% run's log shows it loaded
+  `results/state-clf-qwen3.5-0.8b-lora/final`, trained 2026-05-22 and published there as
+  `state-clf-qwen3.5-0.8b-lora`. Its train log's 38,588 / 4,304 turns equal the Chinese-only
+  seed-42 split (6,122 / 681 dialogues), so it did not see the test dialogues. The leaking
+  checkpoint is the later `-wandb` retrain (2026-05-29, 77,258 / 8,526 turns), which is what
+  `ulises-c/socrates-state-classifier-qwen3.5-lora@v1-leaky` holds.
+- `slawguy/SocratesLM-31B-SFT-GGUF` (model): the 5090 31B SFT (3 epochs, 12,244 records, merged,
+  Q5_K_M). It loops and never emits EOS (`docs/RTX5090_gemma4_sft_broken.md`); its n=681 run was
+  stopped before the first dialogue. The R9700 stage 2b QLoRA (`ulises-c/SocratesLM-31B-stage2b-QLoRA`)
+  picked up from there; it was trained on the same 77,202-record per-turn cut as the 12B, so it
+  has the same test-dialogue leak described below.
+
 ## Blocker found 2026-11-18: the classifier was trained on the evaluation dialogues
 
 **Run 1's state accuracy cannot be reported.** The classifier used

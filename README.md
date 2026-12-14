@@ -501,16 +501,23 @@ A central methodological observation: the smoke--mini *average* tracked our real
 
 ## Hugging Face
 
-**[MELE collection](https://huggingface.co/collections/slawguy/mele-classifier-consultant-socratic-teaching-6b13149591a9683bd13cf49b)**: every experiment run, the state/stage classifiers and the 31B SFT teacher in one place.
+Two collections:
+
+- **[MELE collection](https://huggingface.co/collections/slawguy/mele-classifier-consultant-socratic-teaching-6b13149591a9683bd13cf49b)** (Maximilian Khan, RTX 5090): the original course-project runs, the classifiers trained for them and the first 31B SFT attempt.
+- **[KELE v2 collection](https://huggingface.co/collections/ulises-c/kele-v2-6a1f8805d8b14263031279ed)** (Ulises Chavarria, R9700): the datasets, the clean-split classifier retrains used by the journal reruns and the R9700 31B QLoRA checkpoints.
 
 | Artifact | HF URL | Status |
 |---|---|---|
 | SocratTeachLLM (model) | [ulises-c/SocratTeachLLM](https://huggingface.co/ulises-c/SocratTeachLLM) | Live |
 | SocratDataset (Chinese) | [ulises-c/SocratDataset](https://huggingface.co/datasets/ulises-c/SocratDataset) | Live |
 | SocratDataset-EN (English) | [ulises-c/SocratDataset-EN](https://huggingface.co/datasets/ulises-c/SocratDataset-EN) | Live — see [`docs/TRANSLATION_PLAN.md`](docs/TRANSLATION_PLAN.md) |
-| MELE experiments (dataset) | [slawguy/MELE-experiments](https://huggingface.co/datasets/slawguy/MELE-experiments) | Live: 131 runs, logs, per-run manifest |
-| MELE state classifiers (model) | [slawguy/MELE-state-classifiers](https://huggingface.co/slawguy/MELE-state-classifiers) | Live: 8 classifiers, best 67.57% state acc |
-| SocratesLM-31B SFT (model) | [slawguy/SocratesLM-31B-SFT-GGUF](https://huggingface.co/slawguy/SocratesLM-31B-SFT-GGUF) | Live: GGUF Q5_K_M + LoRA adapter |
+| SocratDataset-SYNTHETIC (+ EN) | [ulises-c/SocratDataset-SYNTHETIC](https://huggingface.co/datasets/ulises-c/SocratDataset-SYNTHETIC), [-EN](https://huggingface.co/datasets/ulises-c/SocratDataset-SYNTHETIC-EN) | Live: memorization-resistant evaluation set |
+| MELE experiments (dataset) | [slawguy/MELE-experiments](https://huggingface.co/datasets/slawguy/MELE-experiments) | Live: 119 runs (one row each in `manifest.parquet`; 73 complete, the rest smoke/mini/probe/failed and labelled), plus server and training logs. Course-project runs, 5090 and R9700+M4 |
+| MELE state classifiers (model) | [slawguy/MELE-state-classifiers](https://huggingface.co/slawguy/MELE-state-classifiers) | Live: 8 classifiers. `state-clf-qwen3.5-0.8b-lora` (67.57% state acc) is the checkpoint behind the 2026-05-26 headline; trained on the Chinese-only seed-42 split (38,588 train / 4,304 test turns), so no overlap with the 681 test dialogues |
+| Qwen3.5-0.8B LoRA state classifier (model) | [ulises-c/socrates-state-classifier-qwen3.5-lora](https://huggingface.co/ulises-c/socrates-state-classifier-qwen3.5-lora) | Live: `main` is the clean retrain used by the journal reruns (68.45%); tag `v1-leaky` is the 2026-05-29 retrain on the EN+ZH split that overlaps the test dialogues. Different weights from the `slawguy` checkpoint above |
+| bge-small state + BERT stage classifiers (model) | [ulises-c/socrates-bert-classifiers-zh](https://huggingface.co/ulises-c/socrates-bert-classifiers-zh) | Live: clean-split retrains (`state-34way/`, `stage-5way/`) |
+| SocratesLM-31B SFT (model) | [slawguy/SocratesLM-31B-SFT-GGUF](https://huggingface.co/slawguy/SocratesLM-31B-SFT-GGUF) | Live: GGUF Q5_K_M + LoRA adapter, 3 epochs on the 5090. **Not evaluated:** the merged model loops and never emits EOS (see `docs/RTX5090_gemma4_sft_broken.md`); its n=681 eval was stopped before the first dialogue |
+| SocratesLM-31B stage 2b QLoRA (model) | [ulises-c/SocratesLM-31B-stage2b-QLoRA](https://huggingface.co/ulises-c/SocratesLM-31B-stage2b-QLoRA) | Live: R9700 continuation after the 5090 attempt; checkpoints to step 2350 of 4826 (0.49 epoch), stopped by the gfx1201 rocBLAS fault. Trained on the per-turn 90/10 cut that includes turns from the test dialogues (same flaw as the 12B, see `docs/handoffs/HANDOFF_JOURNAL_RERUNS.md`) |
 
 **Useful HF CLI commands:**
 ```bash

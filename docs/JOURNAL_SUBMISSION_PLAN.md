@@ -280,15 +280,22 @@ Run at the dialogue count Phase 3 justifies, on the headline configuration unles
   paper.
 - **Run 3 changes the baseline** from GPT-4o to an open model. The claim becomes "beats an LLM
   consultant of the same size class as the teacher", which is narrower than the current wording.
-- **Open:** does the ex-partner still have the `results/` directory from the 5090 machine? He
-  said on 2026-11-20 that he will look; do not count on it. Phase 4 was rerun without it, so what
-  it would still add is: (1) the GPT-4o + SocratTeachLLM dialogues, which would give that row an
-  interval, a rejudge with the current judges and a paired comparison with run 4; (2) the
-  original classifier checkpoint or its training split, which would settle whether the old 55.39%
-  headline was free of the train/test leak (the clean rerun gives 52.14%); (3) the original
-  Sonnet per-turn judge scores, now less needed because Sonnet 4.6 is run on the new dialogues
-  through Bedrock. It would not change the new result grid, and old and new numbers still must
-  not share a table.
+- **Resolved 2026-12-04: the ex-partner published the 5090 `results/` directory** as
+  [`slawguy/MELE-experiments`](https://huggingface.co/datasets/slawguy/MELE-experiments) (119 runs,
+  `manifest.parquet`), with the classifier weights in
+  [`slawguy/MELE-state-classifiers`](https://huggingface.co/slawguy/MELE-state-classifiers). Of the
+  three things it could add: (1) **the GPT-4o + SocratTeachLLM dialogues are there** (run
+  `baseline`, 681 dialogues, 25.94% state accuracy, with a Claude Sonnet 4.6 `judge_summary.json`
+  that has per-dialogue but not per-turn scores), so that row can get an interval, a rejudge and a
+  paired comparison with run 4; (2) **the original headline classifier is there and is clean**:
+  the 55.39% run (`t4-bert-gemma-fewshot10-n681`, 2026-05-26) loaded
+  `results/state-clf-qwen3.5-0.8b-lora/final`, published as `state-clf-qwen3.5-0.8b-lora`; its
+  train log reports 38,588 train / 4,304 test turns, which is exactly the Chinese-only seed-42
+  split (6,122 / 681 dialogues, recomputed 2026-12-14), so it saw none of the test dialogues. The
+  leak is specific to the 2026-05-29 `-wandb` retrain (77,258 / 8,526) that became
+  `ulises-c/socrates-state-classifier-qwen3.5-lora@v1-leaky`; (3) per-turn Sonnet scores are
+  **not** there, only per-dialogue means. The old numbers still must not share a table with the
+  new grid (different hardware, serving and ROUGE code).
 - **Open:** which venue, and whether it requires anonymisation.
 - **Not needed for the paper:** the ROCm training fault. Inference on the R9700 is unaffected.
   Status is in `docs/HANDOFF_GFX1201_UPSTREAM_AMD.md`.
